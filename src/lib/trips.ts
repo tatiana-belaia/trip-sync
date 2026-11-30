@@ -2,22 +2,21 @@ import { cache } from "react";
 import * as z from "zod";
 
 import type { Trip, TripDetail } from "@/contracts/trip";
+import { getApiClient } from "@/lib/api-client";
 import { tripDetailSchema, tripSchema } from "@/schemas/trip";
 
 export const getTrip = cache(
 	async (tripId: string): Promise<TripDetail | undefined> => {
-		const baseUrl = process.env.TRIPS_API_BASE_URL;
+		const client = getApiClient();
 
-		if (!baseUrl) {
-			throw new Error("Missing TRIPS_API_BASE_URL");
-		}
-
-		const response = await fetch(
-			`${baseUrl}/api/trips/${encodeURIComponent(tripId)}`,
-			{
-				cache: "no-store",
+		const { data, response } = await client.GET("/api/trips/{id}", {
+			params: {
+				path: {
+					id: tripId,
+				},
 			},
-		);
+			cache: "no-store",
+		});
 
 		if (response.status === 404) {
 			return undefined;
@@ -27,28 +26,20 @@ export const getTrip = cache(
 			throw new Error(`Failed to fetch trip: ${response.status}`);
 		}
 
-		const data: unknown = await response.json();
-
 		return tripDetailSchema.parse(data);
 	},
 );
 
 export const getTrips = async (): Promise<Trip[]> => {
-	const baseUrl = process.env.TRIPS_API_BASE_URL;
+	const client = getApiClient();
 
-	if (!baseUrl) {
-		throw new Error("Missing TRIPS_API_BASE_URL");
-	}
-
-	const response = await fetch(`${baseUrl}/api/trips`, {
+	const { data, response } = await client.GET("/api/trips", {
 		cache: "no-store",
 	});
 
 	if (!response.ok) {
 		throw new Error(`Failed to fetch trips: ${response.status}`);
 	}
-
-	const data: unknown = await response.json();
 
 	return z.array(tripSchema).parse(data);
 };

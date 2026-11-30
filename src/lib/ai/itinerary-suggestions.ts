@@ -1,35 +1,23 @@
-export type ItinerarySuggestionResponse = {
-	source: "mock";
-	suggestion: {
-		title: string;
-		days: {
-			dayNumber: number;
-			date: string | null;
-			activities: {
-				title: string;
-				position: number;
-			}[];
-		}[];
-	};
-};
+import type { paths } from "@/generated/api";
+import { getApiClient } from "@/lib/api-client";
+
+export type ItinerarySuggestionResponse =
+	paths["/api/ai/itinerary-suggestions"]["post"]["responses"][200]["content"]["application/json"];
 
 export async function getItinerarySuggestions(
 	destination: string,
 ): Promise<ItinerarySuggestionResponse> {
-	const baseUrl = process.env.TRIPS_API_BASE_URL;
+	const client = getApiClient();
 
-	if (!baseUrl) {
-		throw new Error("Missing TRIPS_API_BASE_URL");
-	}
-
-	const response = await fetch(`${baseUrl}/api/ai/itinerary-suggestions`, {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/json",
+	const { data, response } = await client.POST(
+		"/api/ai/itinerary-suggestions",
+		{
+			body: {
+				destination,
+			},
+			cache: "no-store",
 		},
-		body: JSON.stringify({ destination }),
-		cache: "no-store",
-	});
+	);
 
 	if (!response.ok) {
 		throw new Error(
@@ -37,5 +25,9 @@ export async function getItinerarySuggestions(
 		);
 	}
 
-	return (await response.json()) as ItinerarySuggestionResponse;
+	if (!data) {
+		throw new Error("Missing itinerary suggestions response");
+	}
+
+	return data;
 }
