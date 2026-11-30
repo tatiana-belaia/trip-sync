@@ -22,7 +22,7 @@ export async function getItinerarySuggestions(
 		throw new Error("Missing TRIPS_API_BASE_URL");
 	}
 
-	const response = await fetch(`${baseUrl}/ai/itinerary-suggestions`, {
+	const response = await fetch(`${baseUrl}/api/ai/itinerary-suggestions`, {
 		method: "POST",
 		headers: {
 			"Content-Type": "application/json",

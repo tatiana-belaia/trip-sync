@@ -13,7 +13,7 @@ export const getTrip = cache(
 		}
 
 		const response = await fetch(
-			`${baseUrl}/trips/${encodeURIComponent(tripId)}`,
+			`${baseUrl}/api/trips/${encodeURIComponent(tripId)}`,
 			{
 				cache: "no-store",
 			},
@@ -40,7 +40,7 @@ export const getTrips = async (): Promise<Trip[]> => {
 		throw new Error("Missing TRIPS_API_BASE_URL");
 	}
 
-	const response = await fetch(`${baseUrl}/trips`, {
+	const response = await fetch(`${baseUrl}/api/trips`, {
 		cache: "no-store",
 	});
 
