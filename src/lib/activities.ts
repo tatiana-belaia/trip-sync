@@ -3,7 +3,6 @@ import { getApiClient } from "@/lib/api-client";
 type CreateActivityInput = {
 	title: string;
 	dayNumber: number;
-	position: number;
 };
 
 export async function createActivity(

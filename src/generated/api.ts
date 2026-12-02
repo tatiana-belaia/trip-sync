@@ -358,7 +358,6 @@ export interface paths {
                     "application/json": {
                         title: string;
                         dayNumber: number;
-                        position: number;
                     };
                 };
             };
