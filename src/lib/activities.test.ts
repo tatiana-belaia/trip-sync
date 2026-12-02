@@ -33,7 +33,6 @@ test("createActivity returns the created activity", async () => {
 	const input = {
 		title: "Visit Tokyo",
 		dayNumber: 1,
-		position: 0,
 	};
 
 	const result = await createActivity(tripId, input);
@@ -73,7 +72,6 @@ test("createActivity throws when trip does not exist", async () => {
 	const input = {
 		title: "Visit Tokyo",
 		dayNumber: 1,
-		position: 0,
 	};
 
 	await expect(createActivity(tripId, input)).rejects.toThrow("Trip not found");
